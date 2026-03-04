@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gonsave — Bangladesh Loan Officer Demos</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #f5f5f5; color: #333; }
+
+.header {
+  background: #C93804;
+  padding: 24px 40px;
+  display: flex; align-items: center; gap: 16px;
+}
+.logo { display: flex; align-items: center; text-decoration: none; }
+.logo-icon {
+  position: relative; background: white; border-radius: 6px;
+  padding: 4px 9px; margin-right: 4px; display: inline-flex; align-items: center;
+}
+.logo-icon::after {
+  content: ''; position: absolute; bottom: -7px; left: 9px;
+  width: 0; height: 0;
+  border-left: 8px solid white; border-right: 0 solid transparent;
+  border-top: 7px solid white; border-bottom: 0 solid transparent;
+}
+.logo-icon span { font-size: 20px; font-weight: 900; color: #C93804; }
+.logo-text { color: white; font-size: 22px; font-weight: 700; }
+.header-sub { color: rgba(255,255,255,0.75); font-size: 14px; margin-left: 4px; padding-left: 16px; border-left: 1px solid rgba(255,255,255,0.3); }
+
+.hero {
+  background: white; border-bottom: 1px solid #e0e0e0;
+  padding: 40px; text-align: center;
+}
+.hero h1 { font-size: 28px; font-weight: 300; color: #222; margin-bottom: 10px; }
+.hero p { font-size: 15px; color: #666; max-width: 580px; margin: 0 auto; line-height: 1.6; }
+.hero .badge { display: inline-block; background: #fff3cd; color: #856404; border-radius: 20px; padding: 4px 14px; font-size: 12px; font-weight: 600; margin-bottom: 16px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  padding: 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  transition: box-shadow 0.2s, transform 0.2s;
+  text-decoration: none;
+  color: inherit;
+  display: flex; flex-direction: column;
+}
+.card:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.13); transform: translateY(-2px); }
+
+.card-top {
+  height: 120px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44px;
+}
+.card-body { padding: 18px 20px; flex: 1; }
+.card-num { font-size: 11px; font-weight: 700; color: #C93804; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+.card-title { font-size: 17px; font-weight: 700; color: #222; margin-bottom: 8px; }
+.card-desc { font-size: 13px; color: #666; line-height: 1.5; }
+
+.card-footer {
+  padding: 14px 20px;
+  border-top: 1px solid #f0f0f0;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-tag { font-size: 11px; color: #999; }
+.card-cta {
+  background: #C93804; color: white;
+  padding: 6px 16px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+}
+
+.footer { text-align: center; padding: 30px; color: #aaa; font-size: 12px; border-top: 1px solid #e0e0e0; margin-top: 20px; }
+
+@media (max-width: 600px) {
+  .header { padding: 16px 20px; }
+  .header-sub { display: none; }
+  .hero { padding: 24px 20px; }
+  .grid { padding: 20px; gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="logo" href="#">
+    <div class="logo-icon"><span>Go</span></div>
+    <span class="logo-text">nsave</span>
+  </a>
+  <div class="header-sub">Bangladesh Loan Officer — Demo Suite</div>
+</div>
+
+<div class="hero">
+  <div class="badge">🇧🇩 Prototype · Not Production</div>
+  <h1>WhatsApp-Powered Loan Data Collection</h1>
+  <p>A suite of demos showing how Gonsave's platform can be adapted for BRAC loan officers collecting applicant data via WhatsApp in Bangladesh.</p>
+</div>
+
+<div class="grid">
+
+  <a class="card" href="gonsave-loan-demo.html">
+    <div class="card-top" style="background: linear-gradient(135deg, #fff4f0, #ffe0d6);">👤</div>
+    <div class="card-body">
+      <div class="card-num">Demo 1</div>
+      <div class="card-title">Participant Admin</div>
+      <div class="card-desc">Django admin-style interface for managing loan applicant profiles — name, NID, bKash account, zone, payment method, and WhatsApp status.</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-tag">Admin UI · Profiles</span>
+      <span class="card-cta">Open →</span>
+    </div>
+  </a>
+
+  <a class="card" href="gonsave-visit-demo.html">
+    <div class="card-top" style="background: linear-gradient(135deg, #f0fff4, #d6f5e3);">🗺️</div>
+    <div class="card-body">
+      <div class="card-num">Demo 2</div>
+      <div class="card-title">Field Visit Record</div>
+      <div class="card-desc">Change-record view showing a WhatsApp conversation inline — loan officer notes, repayment updates, and field photos collected via bot.</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-tag">Visit Records · Photos</span>
+      <span class="card-cta">Open →</span>
+    </div>
+  </a>
+
+  <a class="card" href="gonsave-chatbot-demo.html">
+    <div class="card-top" style="background: linear-gradient(135deg, #111B21, #202C33);">
+      <span style="font-size:48px;">💬</span>
+    </div>
+    <div class="card-body">
+      <div class="card-num">Demo 3</div>
+      <div class="card-title">WhatsApp Chatbot</div>
+      <div class="card-desc">Interactive WhatsApp Web simulation — type messages and experience the bot guiding a loan officer through a full field visit flow in real time.</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-tag">Interactive · Bot Flow</span>
+      <span class="card-cta">Open →</span>
+    </div>
+  </a>
+
+  <a class="card" href="gonsave-form-demo.html">
+    <div class="card-top" style="background: linear-gradient(135deg, #f0f4ff, #d6e0ff);">📋</div>
+    <div class="card-body">
+      <div class="card-num">Demo 4</div>
+      <div class="card-title">Loan Application Form</div>
+      <div class="card-desc">BRAC DABI membership application form rendered inline inside the Gonsave admin — scanned paper form collected via WhatsApp photo.</div>
+    </div>
+    <div class="card-footer">
+      <span class="card-tag">Forms · Document Review</span>
+      <span class="card-cta">Open →</span>
+    </div>
+  </a>
+
+</div>
+
+<div class="footer">
+  Gonsave · Bangladesh Loan Officer Demo Suite · Prototype only — not production data
+</div>
+
+</body>
+</html>

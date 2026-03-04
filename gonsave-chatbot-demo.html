@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gonsave — WhatsApp Bot Demo</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #111B21; }
+
+/* ── LAYOUT ── */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* ── LEFT SIDEBAR ── */
+.sidebar {
+  width: 380px; min-width: 320px;
+  background: #111B21;
+  display: flex; flex-direction: column;
+  border-right: 1px solid #2A3942;
+}
+.sb-header {
+  background: #202C33;
+  padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.sb-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #2A3942; display: flex; align-items: center;
+  justify-content: center; font-size: 18px; cursor: pointer;
+}
+.sb-icons { display: flex; gap: 16px; color: #AEBAC1; font-size: 18px; cursor: pointer; }
+.sb-search {
+  background: #202C33; padding: 8px 12px;
+}
+.sb-search input {
+  width: 100%; background: #2A3942; border: none; border-radius: 8px;
+  padding: 8px 12px 8px 36px; color: #D1D7DB; font-size: 14px;
+  outline: none;
+}
+.sb-search input::placeholder { color: #8696A0; }
+.sb-search-wrap { position: relative; }
+.sb-search-ico { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: #8696A0; font-size: 14px; }
+.sb-list { flex: 1; overflow-y: auto; }
+.conv-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; cursor: pointer; border-bottom: 1px solid #2A3942;
+  transition: background 0.15s;
+}
+.conv-item:hover { background: #2A3942; }
+.conv-item.active { background: #2A3942; }
+.conv-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 900; flex-shrink: 0; color: white;
+}
+.conv-info { flex: 1; min-width: 0; }
+.conv-name { color: #E9EDEF; font-size: 17px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-preview { color: #8696A0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-preview .tick { color: #53BDEB; }
+.conv-meta { text-align: right; flex-shrink: 0; }
+.conv-time { color: #8696A0; font-size: 12px; margin-bottom: 6px; }
+.conv-badge {
+  background: #00A884; color: black; font-size: 11px; font-weight: 700;
+  border-radius: 50%; width: 20px; height: 20px;
+  display: flex; align-items: center; justify-content: center; margin-left: auto;
+}
+
+/* ── CHAT AREA ── */
+.chat { flex: 1; display: flex; flex-direction: column; background: #0B141A; }
+
+/* Chat wallpaper pattern */
+.chat { background-color: #0B141A; background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23182229' fill-opacity='0.6'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+
+.chat-header {
+  background: #202C33; padding: 10px 16px;
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+}
+.chat-header-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #00A884; display: flex; align-items: center;
+  justify-content: center; font-size: 18px; font-weight: 900; color: white; cursor: pointer;
+}
+.chat-header-info { flex: 1; }
+.chat-header-name { color: #E9EDEF; font-size: 16px; font-weight: 500; }
+.chat-header-status { color: #8696A0; font-size: 13px; }
+.chat-header-icons { color: #AEBAC1; font-size: 20px; display: flex; gap: 20px; cursor: pointer; }
+
+/* Chat messages */
+.chat-body { flex: 1; overflow-y: auto; padding: 16px 60px 8px; display: flex; flex-direction: column; gap: 4px; scroll-behavior: smooth; }
+
+.date-divider { text-align: center; margin: 8px 0; }
+.date-divider span { background: #182229; color: #8696A0; font-size: 12px; padding: 5px 12px; border-radius: 8px; }
+
+.msg { max-width: 65%; padding: 6px 10px 8px; border-radius: 8px; position: relative; }
+.msg-bot  { background: #202C33; align-self: flex-start; border-radius: 0 8px 8px 8px; }
+.msg-user { background: #005C4B; align-self: flex-end; border-radius: 8px 0 8px 8px; }
+.msg-text { color: #E9EDEF; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; }
+.msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 2px; }
+.msg-time { color: #8696A0; font-size: 11px; }
+.msg-tick { color: #53BDEB; font-size: 12px; }
+
+/* Photo message */
+.msg-photo {
+  max-width: 280px; border-radius: 8px; overflow: hidden; cursor: pointer;
+  align-self: flex-end;
+}
+.msg-photo-inner {
+  height: 160px; display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 600; color: white; gap: 8px;
+  position: relative;
+}
+.msg-photo-caption { background: #005C4B; padding: 5px 10px 8px; }
+.msg-photo-caption .msg-meta { margin-top: 4px; }
+
+/* Typing indicator */
+.typing { align-self: flex-start; background: #202C33; padding: 12px 16px; border-radius: 0 18px 18px 18px; display: none; }
+.typing span { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #8696A0; animation: bounce 1.2s infinite; margin: 0 2px; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+/* Quick replies */
+.quick-replies { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 60px; justify-content: flex-end; }
+.qr-btn {
+  background: #005C4B; color: #E9EDEF; border: none;
+  padding: 7px 16px; border-radius: 20px; font-size: 13px;
+  cursor: pointer; transition: background 0.15s;
+}
+.qr-btn:hover { background: #017A63; }
+
+/* Input bar */
+.chat-input-wrap {
+  background: #202C33; padding: 8px 16px;
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+}
+.input-emoji { color: #8696A0; font-size: 22px; cursor: pointer; }
+.input-box-wrap { flex: 1; background: #2A3942; border-radius: 10px; display: flex; align-items: center; padding: 0 12px; }
+.input-box {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: #E9EDEF; font-size: 15px; padding: 12px 0;
+}
+.input-box::placeholder { color: #8696A0; }
+.input-attach { color: #8696A0; font-size: 20px; cursor: pointer; }
+.input-send {
+  width: 48px; height: 48px; border-radius: 50%; background: #00A884;
+  border: none; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; font-size: 20px; flex-shrink: 0;
+  transition: background 0.15s;
+}
+.input-send:hover { background: #017A63; }
+
+/* Photo upload btn */
+.photo-btn {
+  background: #2A3942; color: #8696A0; border: 1px dashed #4A5568;
+  border-radius: 8px; padding: 8px 16px; cursor: pointer;
+  font-size: 13px; transition: all 0.15s; display: flex; align-items: center; gap: 6px;
+}
+.photo-btn:hover { background: #3A4A55; color: #E9EDEF; }
+
+/* Responsive */
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .chat-body { padding: 12px 10px; }
+  .quick-replies { padding: 6px 10px; }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+  <div class="sb-header">
+    <div class="sb-avatar">👤</div>
+    <div class="sb-icons">
+      <span title="Communities">👥</span>
+      <span title="New chat">💬</span>
+      <span title="Menu">⋮</span>
+    </div>
+  </div>
+  <div class="sb-search">
+    <div class="sb-search-wrap">
+      <span class="sb-search-ico">🔍</span>
+      <input type="text" placeholder="Search or start new chat">
+    </div>
+  </div>
+  <div class="sb-list">
+    <div class="conv-item active">
+      <div class="conv-avatar" style="background:#00A884;">G</div>
+      <div class="conv-info">
+        <div class="conv-name">Gonsave Loan Bot</div>
+        <div class="conv-preview"><span class="tick">✓✓</span> Visit to Karim</div>
+      </div>
+      <div class="conv-meta">
+        <div class="conv-time">2:35 PM</div>
+        <div class="conv-badge">1</div>
+      </div>
+    </div>
+    <div class="conv-item">
+      <div class="conv-avatar" style="background:#2A3942; color:#8696A0;">G</div>
+      <div class="conv-info">
+        <div class="conv-name">Officer Group — Sylhet</div>
+        <div class="conv-preview" style="color:#8696A0;">Abdul: On my way to Mirpur</div>
+      </div>
+      <div class="conv-meta">
+        <div class="conv-time">1:10 PM</div>
+      </div>
+    </div>
+    <div class="conv-item">
+      <div class="conv-avatar" style="background:#2A3942; color:#8696A0;">K</div>
+      <div class="conv-info">
+        <div class="conv-name">Kamal Hossain</div>
+        <div class="conv-preview" style="color:#8696A0;"><span class="tick">✓✓</span> Done for today</div>
+      </div>
+      <div class="conv-meta">
+        <div class="conv-time">12:44 PM</div>
+      </div>
+    </div>
+    <div class="conv-item">
+      <div class="conv-avatar" style="background:#2A3942; color:#8696A0;">S</div>
+      <div class="conv-info">
+        <div class="conv-name">Sumon Islam</div>
+        <div class="conv-preview" style="color:#8696A0;">Client was not home</div>
+      </div>
+      <div class="conv-meta">
+        <div class="conv-time">Yesterday</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CHAT ══ -->
+<div class="chat">
+  <div class="chat-header">
+    <div class="chat-header-avatar">G</div>
+    <div class="chat-header-info">
+      <div class="chat-header-name">Gonsave Loan Bot</div>
+      <div class="chat-header-status" id="header-status">online</div>
+    </div>
+    <div class="chat-header-icons">
+      <span>🔍</span>
+      <span>⋮</span>
+    </div>
+  </div>
+
+  <div class="chat-body" id="chat-body">
+    <div class="date-divider"><span>TODAY</span></div>
+  </div>
+
+  <!-- Quick replies -->
+  <div class="quick-replies" id="quick-replies"></div>
+
+  <!-- Input -->
+  <div class="chat-input-wrap">
+    <span class="input-emoji">😊</span>
+    <div class="input-box-wrap">
+      <input class="input-box" id="msg-input" placeholder="Type a message" autocomplete="off">
+      <label class="input-attach photo-btn" id="photo-label" style="display:none;" onclick="sendPhoto()">
+        📷 Send Photo
+      </label>
+      <span class="input-attach">📎</span>
+    </div>
+    <button class="input-send" id="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+// ── STATE ──
+let step = 0;
+let clientName = '';
+let visitNotes = '';
+let photoCount = 0;
+const now = () => {
+  const d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+};
+
+const CLIENTS = {
+  'karim': { name: 'Karim Uddin', loan: 'Agricultural Loan', division: 'Sylhet Division', outstanding: '৳ 85,000', officer: 'Abdul Rahim' },
+  'fatema': { name: 'Fatema Begum', loan: 'Microfinance', division: 'Chittagong Division', outstanding: '৳ 32,000', officer: 'Kamal Hossain' },
+  'rahman': { name: 'Mohammad Rahman', loan: 'SME Loan', division: 'Dhaka Division', outstanding: '৳ 150,000', officer: 'Abdul Rahim' },
+  'nasrin': { name: 'Nasrin Akter', loan: 'SME Loan', division: 'Rajshahi Division', outstanding: '৳ 60,000', officer: 'Sumon Islam' },
+  'rahim': { name: 'Rahim Mia', loan: 'Agricultural Loan', division: 'Khulna Division', outstanding: '৳ 48,000', officer: 'Kamal Hossain' },
+};
+
+// ── RENDER HELPERS ──
+function addMsg(text, who, time) {
+  const body = document.getElementById('chat-body');
+  const div = document.createElement('div');
+  div.className = 'msg msg-' + who;
+  const tick = who === 'user' ? '<span class="msg-tick">✓✓</span>' : '';
+  div.innerHTML = `<div class="msg-text">${text}</div>
+    <div class="msg-meta"><span class="msg-time">${time || now()}</span>${tick}</div>`;
+  body.appendChild(div);
+  scrollBottom();
+}
+
+function addPhoto(label, color, caption) {
+  const body = document.getElementById('chat-body');
+  const div = document.createElement('div');
+  div.className = 'msg-photo';
+  div.innerHTML = `
+    <div class="msg-photo-inner" style="background:${color};">${label}</div>
+    <div class="msg-photo-caption">
+      <div class="msg-text" style="font-size:13px;color:#8696A0;">${caption}</div>
+      <div class="msg-meta"><span class="msg-time">${now()}</span><span class="msg-tick">✓✓</span></div>
+    </div>`;
+  body.appendChild(div);
+  scrollBottom();
+}
+
+function addTyping() {
+  const body = document.getElementById('chat-body');
+  const t = document.createElement('div');
+  t.className = 'typing'; t.id = 'typing-indicator';
+  t.innerHTML = '<span></span><span></span><span></span>';
+  body.appendChild(t);
+  t.style.display = 'block';
+  scrollBottom();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+function setQuickReplies(replies) {
+  const qr = document.getElementById('quick-replies');
+  qr.innerHTML = '';
+  replies.forEach(r => {
+    const b = document.createElement('button');
+    b.className = 'qr-btn';
+    b.textContent = r;
+    b.onclick = () => { handleInput(r); };
+    qr.appendChild(b);
+  });
+}
+
+function showPhotoBtn(show) {
+  document.getElementById('photo-label').style.display = show ? 'flex' : 'none';
+}
+
+function scrollBottom() {
+  const body = document.getElementById('chat-body');
+  setTimeout(() => { body.scrollTop = body.scrollHeight; }, 50);
+}
+
+function botReply(text, delay, qr, showPhoto) {
+  document.getElementById('header-status').textContent = 'typing…';
+  addTyping();
+  setTimeout(() => {
+    removeTyping();
+    document.getElementById('header-status').textContent = 'online';
+    addMsg(text, 'bot');
+    if (qr) setQuickReplies(qr);
+    if (showPhoto !== undefined) showPhotoBtn(showPhoto);
+  }, delay || 1200);
+}
+
+// ── FLOW ──
+function handleInput(text) {
+  if (!text.trim()) return;
+
+  // Clear quick replies
+  document.getElementById('quick-replies').innerHTML = '';
+
+  // Show user message
+  addMsg(text, 'user');
+
+  const lower = text.toLowerCase();
+
+  // ── STEP 0: Welcome / trigger ──
+  if (step === 0) {
+    const match = Object.keys(CLIENTS).find(k => lower.includes(k));
+    if (lower.includes('visit') && match) {
+      const c = CLIENTS[match];
+      clientName = c.name;
+      step = 1;
+      botReply(
+        `📋 Starting visit record for <strong>${c.name}</strong>\n${c.loan} · ${c.division}\nOutstanding: <strong>${c.outstanding}</strong>\n\nPlease share your field notes — repayment update, any issues, follow-up plans.`,
+        1400, [], false
+      );
+    } else if (lower.includes('visit')) {
+      botReply(
+        `Sure! Which client are you visiting?\n\nAvailable clients:\n• Karim Uddin (Sylhet)\n• Fatema Begum (Chittagong)\n• Mohammad Rahman (Dhaka)\n• Nasrin Akter (Rajshahi)\n• Rahim Mia (Khulna)`,
+        1200,
+        ['Visit to Karim', 'Visit to Fatema', 'Visit to Rahman'],
+        false
+      );
+    } else {
+      botReply(
+        `👋 Hello Officer! I'm the Gonsave Loan Bot.\n\nWhat would you like to do today?\n\n• Type <strong>"Visit to [client name]"</strong> to start a field visit record\n• Type <strong>"Help"</strong> to see all commands`,
+        1200,
+        ['Visit to Karim', 'Visit to Fatema', 'Visit to Rahman'],
+        false
+      );
+    }
+    return;
+  }
+
+  // ── STEP 1: Notes received ──
+  if (step === 1) {
+    visitNotes = text;
+    step = 2;
+    botReply(
+      `✅ Notes saved.\n\nIs there any change in <strong>payment method</strong> or account number?`,
+      1300,
+      ['No change — still bKash', 'Changed to Nagad', 'Changed to Rocket'],
+      false
+    );
+    return;
+  }
+
+  // ── STEP 2: Payment method ──
+  if (step === 2) {
+    step = 3;
+    botReply(
+      `Got it. Now please send <strong>photos</strong> from the visit — home, business, land, or any documents collected.`,
+      1200, [], true
+    );
+    return;
+  }
+
+  // ── STEP 3: After photos (text follow-up) ──
+  if (step === 3 || step === 4) {
+    if (photoCount === 0) {
+      botReply(`Please use the 📷 Send Photo button to attach your photos.`, 900, [], true);
+    } else {
+      step = 5;
+      showPhotoBtn(false);
+      setTimeout(() => finishVisit(), 600);
+    }
+    return;
+  }
+
+  // ── STEP 5+: Done ──
+  if (step >= 5) {
+    botReply(
+      `Visit record already saved ✅\n\nType <strong>"Visit to [name]"</strong> to start a new visit.`,
+      1000,
+      ['Visit to Karim', 'Visit to Fatema'],
+      false
+    );
+    step = 0; clientName = ''; visitNotes = ''; photoCount = 0;
+  }
+}
+
+function sendPhoto() {
+  photoCount++;
+  const photos = [
+    { label: '🏠  house_front.jpg', color: 'linear-gradient(135deg,#3d7a45,#2a5530)', caption: 'house_front.jpg · 1.2 MB' },
+    { label: '🏪  business_shop.jpg', color: 'linear-gradient(135deg,#7a5a2a,#5a3e1a)', caption: 'business_shop.jpg · 980 KB' },
+    { label: '🪪  NID_document.jpg', color: 'linear-gradient(135deg,#2a5a7a,#1a3e5a)', caption: 'NID_document.jpg · 650 KB' },
+    { label: '🌾  land_plot.jpg', color: 'linear-gradient(135deg,#5a7a2a,#3e5a1a)', caption: 'land_plot.jpg · 1.1 MB' },
+  ];
+  const p = photos[(photoCount - 1) % photos.length];
+  addPhoto(p.label, p.color, p.caption);
+
+  if (step === 3) step = 4;
+
+  // After 2 photos, offer to finish
+  if (photoCount >= 2) {
+    setTimeout(() => {
+      document.getElementById('header-status').textContent = 'typing…';
+      addTyping();
+      setTimeout(() => {
+        removeTyping();
+        document.getElementById('header-status').textContent = 'online';
+        addMsg(`✅ ${photoCount} photo${photoCount>1?'s':''} received.\n\nSend more photos or tap <strong>Done</strong> to save the visit record.`, 'bot');
+        setQuickReplies(['Done — Save Visit Record']);
+      }, 1000);
+    }, 500);
+  }
+}
+
+function finishVisit() {
+  step = 5;
+  showPhotoBtn(false);
+  setQuickReplies([]);
+  addTyping();
+  setTimeout(() => {
+    removeTyping();
+    const visitId = 'VR-2026-' + (Math.floor(Math.random() * 900) + 100);
+    addMsg(
+      `✅ <strong>Visit record saved!</strong>\n\n📋 <strong>Summary — ${clientName}</strong>\n━━━━━━━━━━━━━━━━━━━━\n📝 Notes: ${visitNotes.substring(0,80)}${visitNotes.length>80?'…':''}\n📷 Photos: ${photoCount} uploaded\n💳 Payment method: No change\n📅 Date: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}\n━━━━━━━━━━━━━━━━━━━━\nRecord ID: <strong>${visitId}</strong>\n\nType "Visit to [name]" to record another visit.`,
+      'bot'
+    );
+    setQuickReplies(['Visit to Karim', 'Visit to Fatema', 'Visit to Rahman']);
+    step = 0; clientName = ''; visitNotes = ''; photoCount = 0;
+  }, 1800);
+}
+
+// ── EVENTS ──
+document.getElementById('send-btn').onclick = sendMessage;
+document.getElementById('msg-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  // Check for "done"
+  if (text.toLowerCase() === 'done — save visit record' || text.toLowerCase() === 'done') {
+    addMsg(text, 'user');
+    document.getElementById('quick-replies').innerHTML = '';
+    showPhotoBtn(false);
+    finishVisit();
+    return;
+  }
+  handleInput(text);
+}
+
+// ── BOOT: Show welcome message ──
+setTimeout(() => {
+  addTyping();
+  setTimeout(() => {
+    removeTyping();
+    addMsg(
+      `👋 Hello Officer Rahim! I'm the <strong>Gonsave Loan Bot</strong>.\n\nI'm here to help you record field visits quickly via WhatsApp.\n\nJust type <strong>"Visit to [client name]"</strong> to get started — I'll guide you through capturing notes and photos for each visit.`,
+      'bot', now()
+    );
+    setQuickReplies(['Visit to Karim', 'Visit to Fatema', 'Visit to Rahman']);
+  }, 1500);
+}, 500);
+</script>
+</body>
+</html>

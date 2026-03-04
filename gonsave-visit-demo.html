@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gonsave — Field Visit Records</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #333; background: #f5f5f5; }
+
+/* ── HEADER ── */
+.header {
+  background: #C93804;
+  padding: 0 16px;
+  display: flex; align-items: stretch; justify-content: space-between;
+  flex-wrap: wrap; min-height: 54px;
+}
+.header-left { display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 6px 0; }
+.logo { display: flex; align-items: center; cursor: pointer; text-decoration: none; }
+.logo-icon {
+  position: relative; background: white; border-radius: 6px;
+  padding: 3px 7px; margin-right: 2px; display: inline-flex; align-items: center;
+}
+.logo-icon::after {
+  content: ''; position: absolute; bottom: -6px; left: 8px;
+  width: 0; height: 0;
+  border-left: 7px solid white; border-right: 0 solid transparent;
+  border-top: 6px solid white; border-bottom: 0 solid transparent;
+}
+.logo-icon span { font-size: 16px; font-weight: 900; color: #C93804; }
+.logo-text { color: white; font-size: 18px; font-weight: 700; }
+.hdr-bc { color: rgba(255,255,255,0.8); font-size: 12px; margin-top: 2px; }
+.hdr-bc a { color: rgba(255,255,255,0.85); text-decoration: none; }
+.hdr-bc a:hover { text-decoration: underline; }
+.hdr-user { color: rgba(255,255,255,0.9); font-size: 12px; display: flex; align-items: center; }
+.hdr-user a { color: rgba(255,255,255,0.75); text-decoration: none; }
+.hdr-user a:hover { text-decoration: underline; }
+
+/* ── LAYOUT ── */
+.wrap { display: flex; min-height: calc(100vh - 54px); }
+
+/* ── SIDEBAR ── */
+.sidebar { width: 210px; min-width: 210px; background: white; border-right: 1px solid #ddd; overflow-y: auto; position: relative; }
+.sb-collapse { position: absolute; top: 50%; left: -10px; transform: translateY(-50%); background: #C93804; color: white; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 10px; cursor: pointer; z-index: 10; border: 2px solid white; }
+.sb-head { background: #C93804; color: white; font-size: 10.5px; font-weight: 700; padding: 5px 10px; letter-spacing: 0.3px; text-transform: uppercase; }
+.sb-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 10px 4px 12px; border-bottom: 1px solid #f5f5f5; }
+.sb-item a.nav { color: #C93804; text-decoration: none; font-size: 12px; cursor: pointer; }
+.sb-item a.nav:hover { text-decoration: underline; }
+.sb-item a.add { color: #2e7d32; font-size: 11px; text-decoration: none; font-weight: 600; }
+
+/* ── MAIN ── */
+.main { flex: 1; padding: 0; min-width: 0; background: white; }
+
+/* ── PREV/NEXT NAV ── */
+.rec-nav { text-align: center; padding: 8px; border-bottom: 1px solid #f0f0f0; }
+.rec-nav a { color: #C93804; font-size: 13px; text-decoration: none; cursor: pointer; }
+.rec-nav a:hover { text-decoration: underline; }
+
+/* ── PAGE INNER ── */
+.page-inner { padding: 20px 28px; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── TITLE ── */
+.page-title { font-size: 22px; font-weight: 300; margin-bottom: 4px; color: #222; }
+.page-sub   { font-size: 14px; color: #666; margin-bottom: 14px; }
+
+/* ── FORM ROW ── */
+.fr { display: flex; border-bottom: 1px solid #f0f0f0; padding: 8px 0; align-items: flex-start; flex-wrap: wrap; gap: 4px; }
+.fl { width: 200px; min-width: 160px; font-size: 13px; color: #444; padding-top: 5px; flex-shrink: 0; font-weight: 500; }
+.fv { flex: 1; min-width: 100px; }
+.fi { width: 100%; max-width: 400px; padding: 5px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; background: white; }
+.fi:focus { outline: none; border-color: #C93804; }
+.fs { padding: 5px 28px 5px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; background: white; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+.ft { width: 100%; max-width: 640px; height: 90px; padding: 5px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; resize: vertical; }
+.fp { font-size: 13px; color: #333; padding-top: 5px; display: inline-block; }
+.flink { color: #C93804; text-decoration: none; font-size: 13px; cursor: pointer; }
+.flink:hover { text-decoration: underline; }
+.week-row { display: flex; align-items: center; gap: 8px; }
+.week-icons { color: #e6a817; font-size: 14px; cursor: pointer; display: flex; gap: 4px; }
+
+/* ── CONV SCREENSHOT ── */
+/* Rendered inline as a phone screen capture, no frame — matches payslip image style */
+.conv-screenshot {
+  display: inline-block;
+  width: 340px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  background: #ECE5DD;
+  vertical-align: top;
+}
+.cs-statusbar {
+  background: #075E54; color: rgba(255,255,255,0.9);
+  font-size: 9px; padding: 4px 10px;
+  display: flex; justify-content: space-between;
+}
+.cs-header {
+  background: #075E54; color: white;
+  padding: 8px 12px; display: flex; align-items: center; gap: 10px;
+}
+.cs-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #25D366; display: flex; align-items: center;
+  justify-content: center; font-size: 14px; font-weight: 900; color: white; flex-shrink: 0;
+}
+.cs-body { padding: 10px 8px; display: flex; flex-direction: column; gap: 7px; }
+.cs-msg {
+  max-width: 82%; padding: 6px 10px; border-radius: 8px;
+  font-size: 11px; line-height: 1.5; word-break: break-word;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+}
+.cs-bot  { background: white; align-self: flex-start; border-radius: 0 8px 8px 8px; }
+.cs-user { background: #DCF8C6; align-self: flex-end; border-radius: 8px 0 8px 8px; }
+.cs-time { font-size: 8px; color: #999; text-align: right; margin-top: 2px; }
+.cs-date-div { text-align: center; margin: 4px 0; }
+.cs-date-div span { background: #e2ddd5; color: #666; font-size: 10px; padding: 2px 10px; border-radius: 10px; }
+.cs-photo {
+  max-width: 88%; align-self: flex-end; border-radius: 8px 0 8px 8px;
+  overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+.cs-photo-inner {
+  width: 180px; height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: white; font-weight: 500; gap: 4px;
+  position: relative;
+}
+.cs-photo-cap { background: #DCF8C6; padding: 4px 10px; font-size: 10px; color: #555; }
+
+/* ── VISIT PHOTOS GRID ── */
+.photos-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.photo-card {
+  width: 140px; border: 1px solid #ddd; border-radius: 4px;
+  overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.1); cursor: pointer;
+}
+.photo-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
+.photo-thumb {
+  width: 140px; height: 90px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; color: white; font-weight: 600; gap: 4px;
+}
+.photo-label { background: white; padding: 4px 6px; font-size: 10px; color: #555; border-top: 1px solid #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── ACTION BAR ── */
+.action-bar {
+  background: #f8f8f8; border: 1px solid #e0e0e0;
+  padding: 12px 16px; margin-top: 24px;
+  display: flex; justify-content: flex-end;
+}
+.btn-save { background: #C93804; color: white; padding: 8px 22px; border-radius: 20px; font-size: 13px; border: none; cursor: pointer; font-weight: 600; letter-spacing: 0.3px; }
+.btn-save:hover { background: #a82e02; }
+
+/* ── BADGES ── */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.b-pending  { background: #fff3cd; color: #856404; }
+.b-review   { background: #cce5ff; color: #004085; }
+.b-approved { background: #d4edda; color: #155724; }
+.b-rejected { background: #f8d7da; color: #721c24; }
+.b-delayed  { background: #ffe5d0; color: #8b3a00; }
+
+/* ── MISC BUTTONS ── */
+.btn { padding: 6px 14px; border-radius: 3px; font-size: 13px; cursor: pointer; border: none; }
+.btn-primary { background: #C93804; color: white; }
+
+/* ── TABLE ── */
+.tbl { width: 100%; border-collapse: collapse; background: white; }
+.tbl th { background: #f5f5f5; padding: 8px 12px; text-align: left; font-size: 11.5px; font-weight: 600; border-bottom: 2px solid #ddd; color: #444; white-space: nowrap; }
+.tbl td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; font-size: 12px; vertical-align: middle; }
+.tbl tr:hover td { background: #fafafa; }
+.tbl a { color: #C93804; text-decoration: none; cursor: pointer; }
+.tbl a:hover { text-decoration: underline; }
+
+/* ── FILTER BAR ── */
+.filter-bar { background: white; border: 1px solid #e0e0e0; border-radius: 3px; padding: 10px 14px; margin-bottom: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.filter-bar .lbl { font-size: 12px; color: #777; font-weight: 600; }
+.search-row { display: flex; gap: 8px; }
+.search-input { padding: 5px 10px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; width: 180px; }
+.list-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 720px) {
+  .sidebar { display: none; }
+  .page-inner { padding: 12px 14px; }
+  .fl { width: 120px; min-width: 100px; font-size: 12px; }
+  .conv-screenshot { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="header-left">
+    <a class="logo" onclick="nav('list')">
+      <div class="logo-icon"><span>Go</span></div>
+      <span class="logo-text">nsave</span>
+    </a>
+    <div class="hdr-bc" id="breadcrumb">
+      <a onclick="nav('list')">Home</a> ›
+      <a onclick="nav('list')">Survey Data</a> ›
+      <a onclick="nav('list')">Visit Records</a>
+    </div>
+  </div>
+  <div class="hdr-user">
+    Welcome, <strong style="margin:0 3px;">gonsave.</strong>
+    <a href="#">View site</a>&nbsp;/&nbsp;
+    <a href="#">Change password</a>&nbsp;/&nbsp;
+    <a href="#">Log out</a>
+  </div>
+</div>
+
+<!-- ═══ LAYOUT ═══ -->
+<div class="wrap">
+
+<!-- ── SIDEBAR ── -->
+<div class="sidebar">
+  <div class="sb-collapse">«</div>
+
+  <div><div class="sb-head">Authentication and Authorization</div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Users</a><a class="add" href="#">+ Add</a></div>
+  </div>
+  <div><div class="sb-head">Incentive</div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Incentive Records</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Quest incentive rappis</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Quest incentive uber eats</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Surge incentive rappis</a><a class="add" href="#">+ Add</a></div>
+  </div>
+  <div><div class="sb-head">Payslip Rules</div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Acceptance dates</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Acceptance timestamps</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Broadcast queues</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Custom quotos</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">MX &amp; CL Rider Quotas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">SG &amp; MY Rider Quotas</a><a class="add" href="#">+ Add</a></div>
+  </div>
+  <div><div class="sb-head">Payslips_Raw_Data</div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Deliveroo raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Food panda raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Grab SG gems raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Grab SG spot incentive raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Grab malaysia regular payslips</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Grab notification raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Grab raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Rappi MX &amp; CL Statistics</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Rappi MX &amp; CL raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Scheduler configurations</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Shopee order raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Ubereats MX Statistics</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Ubereats MX raw datas</a><a class="add" href="#">+ Add</a></div>
+  </div>
+  <div><div class="sb-head">Survey Data</div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Affiliate proofs</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Answers</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Automation inaccuracy logs</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Cities</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Countries</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Currencies</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Location records</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Organizations</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Participants</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Payments</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Payslip pair datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item" id="sb-visits" style="background:#fff4f0;">
+      <a class="nav" onclick="nav('list')"><strong>Visit Records</strong></a>
+      <a class="add" href="#">+ Add</a>
+    </div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Questions</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Survey participants</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Surveys</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Weeks</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('list')">Zones</a><a class="add" href="#">+ Add</a></div>
+  </div>
+</div><!-- /sidebar -->
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+<!-- ════ VISIT LIST ════ -->
+<div id="page-list" class="page active">
+  <div class="page-inner">
+    <div class="list-hdr">
+      <div class="page-title">Select visit record to change</div>
+      <button class="btn btn-primary" onclick="nav('record')">+ Add Visit Record</button>
+    </div>
+
+    <div class="filter-bar">
+      <span class="lbl">Filter:</span>
+      <select class="fs">
+        <option>All Officers</option>
+        <option>Abdul Rahim</option><option>Kamal Hossain</option><option>Sumon Islam</option>
+      </select>
+      <select class="fs">
+        <option>All Repayment Status</option>
+        <option>On Track</option><option>Delayed</option><option>Default</option>
+      </select>
+      <select class="fs">
+        <option>All Review Status</option>
+        <option>Pending</option><option>Verified</option><option>Flagged</option>
+      </select>
+      <div class="search-row">
+        <input type="text" class="search-input" placeholder="Search visits…">
+        <button class="btn btn-primary">Search</button>
+      </div>
+    </div>
+
+    <table class="tbl">
+      <thead><tr>
+        <th><input type="checkbox"></th>
+        <th>Client</th><th>Officer</th><th>Visit Type</th>
+        <th>Repayment</th><th>Division</th><th>Photos</th><th>Status</th><th>Visited</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><input type="checkbox"></td>
+          <td><a onclick="nav('record')">Karim Uddin</a></td>
+          <td>Abdul Rahim</td><td>Field Visit</td>
+          <td><span class="badge b-delayed">Delayed</span></td>
+          <td>Sylhet</td><td>3 photos</td>
+          <td><span class="badge b-review">Pending Review</span></td>
+          <td>March 4, 2026</td>
+        </tr>
+        <tr>
+          <td><input type="checkbox"></td>
+          <td><a onclick="nav('record')">Mohammad Rahman</a></td>
+          <td>Abdul Rahim</td><td>Follow-up</td>
+          <td><span class="badge b-approved">On Track</span></td>
+          <td>Dhaka</td><td>2 photos</td>
+          <td><span class="badge b-approved">Verified</span></td>
+          <td>March 4, 2026</td>
+        </tr>
+        <tr>
+          <td><input type="checkbox"></td>
+          <td><a onclick="nav('record')">Fatema Begum</a></td>
+          <td>Kamal Hossain</td><td>Field Visit</td>
+          <td><span class="badge b-approved">On Track</span></td>
+          <td>Chittagong</td><td>4 photos</td>
+          <td><span class="badge b-approved">Verified</span></td>
+          <td>March 3, 2026</td>
+        </tr>
+        <tr>
+          <td><input type="checkbox"></td>
+          <td><a onclick="nav('record')">Nasrin Akter</a></td>
+          <td>Sumon Islam</td><td>Field Visit</td>
+          <td><span class="badge b-rejected">Default</span></td>
+          <td>Rajshahi</td><td>1 photo</td>
+          <td><span class="badge b-rejected">Flagged</span></td>
+          <td>March 3, 2026</td>
+        </tr>
+        <tr>
+          <td><input type="checkbox"></td>
+          <td><a onclick="nav('record')">Rahim Mia</a></td>
+          <td>Kamal Hossain</td><td>Follow-up</td>
+          <td><span class="badge b-delayed">Delayed</span></td>
+          <td>Khulna</td><td>2 photos</td>
+          <td><span class="badge b-review">Pending Review</span></td>
+          <td>March 2, 2026</td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="padding:8px 0;color:#888;font-size:12px;">5 visit records</div>
+  </div>
+</div>
+
+<!-- ════ VISIT RECORD DETAIL ════ -->
+<div id="page-record" class="page">
+  <!-- Previous / Next nav -->
+  <div class="rec-nav">
+    <a onclick="nav('record')">← Previous Visit</a>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    <a onclick="nav('record')">Next Visit →</a>
+  </div>
+
+  <div class="page-inner">
+    <div class="page-title">Change visit record</div>
+    <div class="page-sub">+8801955566677</div>
+
+    <!-- Duplicate check -->
+    <div class="fr">
+      <div class="fl">Duplicate Messages:</div>
+      <div class="fv"><span class="fp">No Duplicates</span></div>
+    </div>
+
+    <!-- ── WHATSAPP CONVERSATION (inline screenshot style) ── -->
+    <div class="fr" style="align-items:flex-start; padding-top:14px;">
+      <div class="fl">Image payslip:</div>
+      <div class="fv">
+        <div class="conv-screenshot">
+          <!-- Status bar -->
+          <div class="cs-statusbar">
+            <span>2:28</span>
+            <span>▪▪▪ 📶 🔋 72%</span>
+          </div>
+          <!-- WhatsApp header -->
+          <div class="cs-header">
+            <span style="font-size:16px; cursor:pointer;">←</span>
+            <div class="cs-avatar">G</div>
+            <div>
+              <div style="font-size:12px; font-weight:700;">Gonsave Loan Bot</div>
+              <div style="font-size:10px; opacity:0.8;">online</div>
+            </div>
+          </div>
+          <!-- Chat body -->
+          <div class="cs-body">
+            <div class="cs-date-div"><span>Today</span></div>
+
+            <div class="cs-msg cs-user">
+              Visit to Karim
+              <div class="cs-time">2:28 ✓✓</div>
+            </div>
+            <div class="cs-msg cs-bot">
+              📋 Starting visit record for <strong>Karim Uddin</strong><br>
+              Agricultural Loan · Sylhet Division<br>
+              Outstanding: <strong>৳ 85,000</strong><br><br>
+              Please share your notes, updates, and any photos from the visit.
+              <div class="cs-time">2:28</div>
+            </div>
+            <div class="cs-msg cs-user">
+              He paid 3000 taka today. Says he will pay the rest by end of month. Crop harvest was delayed due to rain. Tea stall running fine.
+              <div class="cs-time">2:30 ✓✓</div>
+            </div>
+            <div class="cs-msg cs-bot">
+              ✅ Notes saved. Any change in payment method or account?
+              <div class="cs-time">2:30</div>
+            </div>
+            <div class="cs-msg cs-user">
+              No change, still bKash same number
+              <div class="cs-time">2:31 ✓✓</div>
+            </div>
+            <div class="cs-msg cs-bot">
+              Got it. Please send photos now — house, business, or any documents.
+              <div class="cs-time">2:31</div>
+            </div>
+
+            <!-- Photo 1 — house -->
+            <div class="cs-photo">
+              <div class="cs-photo-inner" style="background: linear-gradient(135deg,#5b8a5e,#3d6b42);">
+                🏠 house_front.jpg
+              </div>
+              <div class="cs-photo-cap">house_front.jpg · 1.2 MB<span style="float:right;color:#999;">2:33 ✓✓</span></div>
+            </div>
+
+            <!-- Photo 2 — tea stall -->
+            <div class="cs-photo">
+              <div class="cs-photo-inner" style="background: linear-gradient(135deg,#8a6a2e,#6b4f1e);">
+                🏪 tea_stall.jpg
+              </div>
+              <div class="cs-photo-cap">tea_stall.jpg · 980 KB<span style="float:right;color:#999;">2:34 ✓✓</span></div>
+            </div>
+
+            <!-- Photo 3 — NID copy -->
+            <div class="cs-photo">
+              <div class="cs-photo-inner" style="background: linear-gradient(135deg,#2e6b8a,#1e4f6b);">
+                🪪 NID_copy.jpg
+              </div>
+              <div class="cs-photo-cap">NID_copy.jpg · 650 KB<span style="float:right;color:#999;">2:35 ✓✓</span></div>
+            </div>
+
+            <div class="cs-msg cs-bot">
+              ✅ 3 photos received.<br><br>
+              <strong>Visit summary saved:</strong><br>
+              • Partial payment: ৳ 3,000<br>
+              • Reason: Delayed harvest<br>
+              • Follow-up: End of month<br>
+              • Payment method: No change<br><br>
+              Visit record #VR-2026-0341 created. ✅
+              <div class="cs-time">2:35</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VISIT PHOTOS (extracted inline) ── -->
+    <div class="fr" style="align-items:flex-start; padding-top:12px;">
+      <div class="fl">Visit photos:</div>
+      <div class="fv">
+        <div class="photos-grid">
+          <div class="photo-card">
+            <div class="photo-thumb" style="background:linear-gradient(135deg,#5b8a5e,#3d6b42);">🏠 house_front</div>
+            <div class="photo-label">house_front.jpg</div>
+          </div>
+          <div class="photo-card">
+            <div class="photo-thumb" style="background:linear-gradient(135deg,#8a6a2e,#6b4f1e);">🏪 tea_stall</div>
+            <div class="photo-label">tea_stall.jpg</div>
+          </div>
+          <div class="photo-card">
+            <div class="photo-thumb" style="background:linear-gradient(135deg,#2e6b8a,#1e4f6b);">🪪 NID_copy</div>
+            <div class="photo-label">NID_copy.jpg</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REVIEW FIELDS ── -->
+    <div class="fr">
+      <div class="fl">Status:</div>
+      <div class="fv">
+        <select class="fs">
+          <option selected>Pending Review</option>
+          <option>Verified</option>
+          <option>Flagged</option>
+          <option>Reject</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fl">Reason:</div>
+      <div class="fv"><textarea class="ft" placeholder="Enter flag / rejection reason if applicable…"></textarea></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Remark:</div>
+      <div class="fv"><input class="fi" style="max-width:400px;" placeholder="Optional remark…"></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Image status:</div>
+      <div class="fv">
+        <select class="fs">
+          <option selected>Processed</option><option>Unprocessed</option><option>Error</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fl">Paid Status:</div>
+      <div class="fv"><span class="fp">Due</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Week:</div>
+      <div class="fv">
+        <div class="week-row">
+          <select class="fs"><option selected>Week 254</option><option>Week 253</option></select>
+          <div class="week-icons">
+            <span title="Edit">✏️</span>
+            <span title="Add">➕</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fl">Payslip zone:</div>
+      <div class="fv"><input class="fi" style="max-width:280px;" value="Sylhet Division"></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Organization:</div>
+      <div class="fv">
+        <div class="week-row">
+          <select class="fs" style="min-width:160px;">
+            <option selected>BRAC Bank</option>
+            <option>Grameen Bank</option>
+            <option>Dutch-Bangla Bank</option>
+          </select>
+          <div class="week-icons">
+            <span title="Edit">✏️</span>
+            <span title="Add">➕</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fl">Image type:</div>
+      <div class="fv">
+        <select class="fs">
+          <option selected>Field Visit</option>
+          <option>Follow-up</option>
+          <option>Document Collection</option>
+          <option>Initial Assessment</option>
+        </select>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fl">Platform:</div>
+      <div class="fv">
+        <select class="fs">
+          <option selected>WhatsApp</option>
+          <option>Telegram</option>
+          <option>Manual Entry</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ── READ-ONLY CLIENT INFO ── -->
+    <div class="fr">
+      <div class="fl">Full name:</div>
+      <div class="fv"><a class="flink" href="#">Karim Uddin</a></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Participants id:</div>
+      <div class="fv"><span class="fp">8801955566677</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Payment id:</div>
+      <div class="fv"><span class="fp">Null</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Phone:</div>
+      <div class="fv"><span class="fp">+8801955566677</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Participant Organization:</div>
+      <div class="fv"><span class="fp">BRAC Bank</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Zone:</div>
+      <div class="fv"><span class="fp">Bangladesh — Sylhet Division</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Loan type:</div>
+      <div class="fv"><span class="fp">Agricultural</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Per payslip amount:</div>
+      <div class="fv"><span class="fp">5.0</span></div>
+    </div>
+    <div class="fr">
+      <div class="fl">Payslip image url:</div>
+      <div class="fv">
+        <a class="flink" href="#" style="font-size:12px;word-break:break-all;">
+          https://cdn.flowxo.com/visits/vr-2026-0341-karim-8801955566677.png
+        </a>
+      </div>
+    </div>
+    <div class="fr">
+      <div class="fl">Created at:</div>
+      <div class="fv"><span class="fp">March 4, 2026, 2:35 p.m.</span></div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn-save" onclick="nav('list')">SAVE</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /wrap -->
+
+<script>
+const crumbs = {
+  list:   '<a onclick="nav(\'list\')">Home</a> › Survey Data › <a onclick="nav(\'list\')">Visit Records</a>',
+  record: '<a onclick="nav(\'list\')">Home</a> › Survey Data › <a onclick="nav(\'list\')">Visit Records</a> › +8801955566677 › <a onclick="nav(\'list\')">back to user</a>',
+};
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('breadcrumb').innerHTML = crumbs[id] || '';
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>

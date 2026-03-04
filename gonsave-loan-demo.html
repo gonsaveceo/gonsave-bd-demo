@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gonsave — Loan Officer Platform</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 13px; color: #333; background: #f5f5f5; }
+
+/* ── HEADER ── */
+.header {
+  background: #C93804;
+  padding: 0 16px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0;
+  min-height: 50px;
+}
+.header-left { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 6px 0; }
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+  text-decoration: none;
+  line-height: 1;
+}
+/* Speech bubble logo matching Gonsave exactly */
+.logo-icon {
+  position: relative;
+  background: white;
+  border-radius: 6px;
+  padding: 3px 7px;
+  margin-right: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+.logo-icon::after {
+  content: '';
+  position: absolute;
+  bottom: -6px; left: 8px;
+  width: 0; height: 0;
+  border-left: 7px solid white;
+  border-right: 0px solid transparent;
+  border-top: 6px solid white;
+  border-bottom: 0px solid transparent;
+}
+.logo-icon span { font-size: 16px; font-weight: 900; color: #C93804; letter-spacing: -0.5px; }
+.logo-text { color: white; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.header-breadcrumb { color: rgba(255,255,255,0.8); font-size: 12px; margin-top: 2px; }
+.header-breadcrumb a { color: rgba(255,255,255,0.85); text-decoration: none; }
+.header-breadcrumb a:hover { text-decoration: underline; }
+.header-user { color: rgba(255,255,255,0.9); font-size: 12px; display: flex; align-items: center; white-space: nowrap; }
+.header-user a { color: rgba(255,255,255,0.8); text-decoration: none; }
+.header-user a:hover { text-decoration: underline; }
+
+/* ── LAYOUT ── */
+.wrap { display: flex; min-height: calc(100vh - 58px); }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 210px; min-width: 210px;
+  background: white;
+  border-right: 1px solid #ddd;
+  overflow-y: auto;
+  position: relative;
+}
+.sb-collapse {
+  position: absolute; top: 50%; left: -10px;
+  transform: translateY(-50%);
+  background: #C93804; color: white;
+  border-radius: 50%; width: 18px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; cursor: pointer; z-index: 10;
+  border: 2px solid white;
+}
+.sb-section { margin-bottom: 0; }
+.sb-head {
+  background: #C93804;
+  color: white;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.sb-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 10px 4px 12px;
+  border-bottom: 1px solid #f5f5f5;
+}
+.sb-item a.nav { color: #C93804; text-decoration: none; font-size: 12px; cursor: pointer; }
+.sb-item a.nav:hover { text-decoration: underline; }
+.sb-item a.add { color: #2e7d32; font-size: 11px; text-decoration: none; font-weight: 600; }
+.sb-item.hi { background: #fff4f0; }
+
+/* ── MAIN ── */
+.main { flex: 1; padding: 20px 28px; min-width: 0; background: white; }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── PAGE TITLE ── */
+.page-title { font-size: 22px; font-weight: 300; margin-bottom: 4px; color: #222; }
+.page-sub   { font-size: 14px; color: #666; margin-bottom: 16px; }
+
+/* ── FORM ROW ── */
+.form-row {
+  display: flex;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 7px 0;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.form-lbl { width: 210px; min-width: 160px; font-size: 13px; color: #444; padding-top: 6px; flex-shrink: 0; }
+.form-val  { flex: 1; min-width: 100px; }
+.f-input {
+  width: 100%; max-width: 400px;
+  padding: 5px 8px; border: 1px solid #ccc; border-radius: 3px;
+  font-size: 13px; background: white; color: #333;
+}
+.f-input:focus { outline: none; border-color: #C93804; }
+.f-select {
+  padding: 5px 30px 5px 8px; border: 1px solid #ccc; border-radius: 3px;
+  font-size: 13px; background: white; cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+.f-textarea {
+  width: 100%; max-width: 400px; height: 80px;
+  padding: 5px 8px; border: 1px solid #ccc; border-radius: 3px;
+  font-size: 13px; resize: vertical;
+}
+.f-plain { font-size: 13px; color: #333; padding-top: 6px; display: inline-block; }
+.f-link  { color: #C93804; text-decoration: none; font-size: 13px; cursor: pointer; }
+.f-link:hover { text-decoration: underline; }
+.f-check { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; cursor: pointer; }
+.f-check input { cursor: pointer; }
+.f-file { font-size: 13px; }
+
+/* ── ACTION BAR ── */
+.action-bar {
+  background: #f8f8f8; border: 1px solid #e0e0e0;
+  padding: 12px 16px; margin-top: 24px;
+  display: flex; justify-content: flex-end; gap: 8px;
+  flex-wrap: wrap;
+}
+.btn-save-cont {
+  background: #C93804; color: white;
+  padding: 8px 20px; border-radius: 20px;
+  font-size: 13px; border: none; cursor: pointer;
+  font-weight: 500;
+}
+.btn-save {
+  background: #C93804; color: white;
+  padding: 8px 20px; border-radius: 20px;
+  font-size: 13px; border: none; cursor: pointer;
+  font-weight: 600; letter-spacing: 0.3px;
+}
+.btn-save:hover, .btn-save-cont:hover { background: #a82e02; }
+
+/* ── BADGES ── */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 3px; font-size: 11px; font-weight: 600; }
+.b-pending  { background: #fff3cd; color: #856404; }
+.b-review   { background: #cce5ff; color: #004085; }
+.b-approved { background: #d4edda; color: #155724; }
+.b-rejected { background: #f8d7da; color: #721c24; }
+
+/* ── MISC BUTTONS ── */
+.btn { padding: 6px 14px; border-radius: 3px; font-size: 13px; cursor: pointer; border: none; }
+.btn-primary   { background: #C93804; color: white; }
+.btn-secondary { background: #6c757d; color: white; }
+.btn-success   { background: #28a745; color: white; }
+.btn-history   {
+  background: #C93804; color: white;
+  padding: 8px 18px; border-radius: 20px;
+  font-size: 11px; letter-spacing: 1px; border: none;
+  cursor: pointer; text-transform: uppercase; font-weight: 600;
+}
+
+/* ── TABLE ── */
+.tbl { width: 100%; border-collapse: collapse; background: white; }
+.tbl th {
+  background: #f5f5f5; padding: 8px 12px; text-align: left;
+  font-size: 11.5px; font-weight: 600; border-bottom: 2px solid #ddd;
+  color: #444; white-space: nowrap;
+}
+.tbl td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; font-size: 12px; vertical-align: middle; }
+.tbl tr:hover td { background: #fafafa; }
+.tbl a { color: #C93804; text-decoration: none; cursor: pointer; }
+.tbl a:hover { text-decoration: underline; }
+
+/* ── FILTER BAR ── */
+.filter-bar {
+  background: white; border: 1px solid #e0e0e0; border-radius: 3px;
+  padding: 10px 14px; margin-bottom: 14px;
+  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+}
+.filter-bar .lbl { font-size: 12px; color: #777; font-weight: 600; }
+
+/* ── STATS ── */
+.stats-row { display: flex; gap: 12px; margin-bottom: 22px; flex-wrap: wrap; }
+.stat-card {
+  background: white; border: 1px solid #e0e0e0; border-radius: 3px;
+  padding: 12px 18px; flex: 1; min-width: 90px;
+}
+.stat-num   { font-size: 28px; font-weight: 300; color: #C93804; line-height: 1; }
+.stat-label { font-size: 11px; color: #888; margin-top: 4px; }
+
+/* ── LIST HEADER ── */
+.list-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px; }
+
+/* ── PHONE / WHATSAPP ── */
+.phone-wrap {
+  width: 215px; border: 8px solid #1a1a1a; border-radius: 24px;
+  overflow: hidden; box-shadow: 0 4px 18px rgba(0,0,0,0.28);
+  background: white; flex-shrink: 0;
+}
+.phone-bar {
+  background: #075E54; color: rgba(255,255,255,0.9); font-size: 9px;
+  padding: 5px 10px; display: flex; justify-content: space-between; align-items: center;
+}
+.wa-header {
+  background: #075E54; color: white;
+  padding: 8px 10px; display: flex; align-items: center; gap: 8px;
+}
+.wa-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #25D366; display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 900; color: white; flex-shrink: 0;
+}
+.wa-chat {
+  background: #ECE5DD; padding: 8px;
+  height: 320px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.wa-msg {
+  max-width: 88%; padding: 6px 9px;
+  border-radius: 8px; font-size: 10px; line-height: 1.45;
+  word-break: break-word;
+}
+.wa-bot  { background: white;  align-self: flex-start; border-radius: 0 8px 8px 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.wa-user { background: #DCF8C6; align-self: flex-end;   border-radius: 8px 0 8px 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.wa-time { font-size: 7.5px; color: #999; text-align: right; margin-top: 3px; }
+.wa-img  {
+  width: 100%; height: 68px; background: #c8d8e8;
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: #555; gap: 4px; margin-bottom: 2px;
+}
+.wa-input {
+  background: #f0f0f0; padding: 6px 8px;
+  display: flex; align-items: center; gap: 6px;
+}
+.wa-input-box {
+  flex: 1; background: white; border-radius: 20px;
+  padding: 5px 10px; font-size: 10px; color: #aaa; border: none;
+}
+
+/* ── LAYOUT HELPERS ── */
+.two-col { display: flex; gap: 24px; flex-wrap: wrap; }
+.col-half { flex: 1; min-width: 260px; }
+.search-row { display: flex; gap: 8px; }
+.search-input { padding: 5px 10px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; width: 180px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 720px) {
+  .sidebar { display: none; }
+  .main { padding: 12px 14px; }
+  .form-lbl { width: 130px; min-width: 100px; font-size: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="header-left">
+    <a class="logo" onclick="nav('dashboard')">
+      <div class="logo-icon"><span>Go</span></div>
+      <span class="logo-text">nsave</span>
+    </a>
+    <div class="header-breadcrumb" id="breadcrumb">
+      <a onclick="nav('dashboard')">Home</a>
+    </div>
+  </div>
+  <div class="header-user">
+    Welcome, <strong style="margin:0 3px;">gonsave.</strong>
+    <a href="#">View site</a>&nbsp;/&nbsp;
+    <a href="#">Change password</a>&nbsp;/&nbsp;
+    <a href="#">Log out</a>
+  </div>
+</div>
+
+<!-- ═══ LAYOUT ═══ -->
+<div class="wrap">
+
+<!-- ── SIDEBAR ── -->
+<div class="sidebar">
+  <div class="sb-collapse">«</div>
+
+  <div class="sb-section">
+    <div class="sb-head">Authentication and Authorization</div>
+    <div class="sb-item">
+      <a class="nav" onclick="nav('dashboard')">Users</a>
+      <a class="add" href="#">+ Add</a>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-head">Incentive</div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Incentive Records</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Quest incentive rappis</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Quest incentive uber eats</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Surge incentive rappis</a><a class="add" href="#">+ Add</a></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-head">Payslip Rules</div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Acceptance dates</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Acceptance timestamps</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Broadcast queues</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Custom quotas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">MX &amp; CL Rider Quotas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">SG &amp; MY Rider Quotas</a><a class="add" href="#">+ Add</a></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-head">Payslips_Raw_Data</div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Deliveroo raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Food panda raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab SG gems raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab SG spot incentive raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab malaysia regular payslips</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab malaysia time stamp payslips</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab notification raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab pdf consolidate raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab pdf incentive raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Grab raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Rappi MX &amp; CL Statistics</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Rappi MX &amp; CL raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Scheduler configurations</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Shopee order raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Shopee summary raw datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Ubereats MX Statistics</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('docs')">Ubereats MX raw datas</a><a class="add" href="#">+ Add</a></div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-head">Survey Data</div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Affiliate proofs</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Answers</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Automation inaccuracy logs</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Cities</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Countries</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Currencies</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Location records</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Organizations</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item" id="sb-applicants" class="hi">
+      <a class="nav" onclick="nav('applicants')"><strong>Participants</strong></a>
+      <a class="add" href="#">+ Add</a>
+    </div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Payments</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Payslip pair datas</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item" id="sb-docs">
+      <a class="nav" onclick="nav('docs')"><strong>Payslips</strong></a>
+      <a class="add" href="#">+ Add</a>
+    </div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Questions</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Survey participants</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Surveys</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Weeks</a><a class="add" href="#">+ Add</a></div>
+    <div class="sb-item"><a class="nav" onclick="nav('dashboard')">Zones</a><a class="add" href="#">+ Add</a></div>
+  </div>
+
+</div><!-- /sidebar -->
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+<!-- ════ DASHBOARD ════ -->
+<div id="page-dashboard" class="page active">
+  <div class="page-title">Loan Officer Platform — Bangladesh</div>
+  <div class="page-sub">Survey Data administration</div>
+
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">247</div><div class="stat-label">Total Applicants</div></div>
+    <div class="stat-card"><div class="stat-num">38</div><div class="stat-label">Pending Review</div></div>
+    <div class="stat-card"><div class="stat-num">612</div><div class="stat-label">Documents Collected</div></div>
+    <div class="stat-card"><div class="stat-num">14</div><div class="stat-label">Active Officers</div></div>
+    <div class="stat-card"><div class="stat-num">91%</div><div class="stat-label">Collection Rate</div></div>
+  </div>
+
+  <div class="two-col">
+    <div class="col-half">
+      <div style="font-size:11px;font-weight:700;color:#C93804;text-transform:uppercase;letter-spacing:0.4px;padding-bottom:6px;border-bottom:1px solid #e8e8e8;margin-bottom:6px;">Recent Applicants</div>
+      <table class="tbl">
+        <thead><tr><th>Applicant</th><th>Division</th><th>Loan Type</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><a onclick="nav('profile')">Mohammad Rahman</a></td><td>Dhaka</td><td>SME Loan</td><td><span class="badge b-review">Under Review</span></td></tr>
+          <tr><td><a onclick="nav('profile')">Fatema Begum</a></td><td>Chittagong</td><td>Microfinance</td><td><span class="badge b-approved">Approved</span></td></tr>
+          <tr><td><a onclick="nav('profile')">Karim Uddin</a></td><td>Sylhet</td><td>Agricultural</td><td><span class="badge b-pending">Pending Docs</span></td></tr>
+          <tr><td><a onclick="nav('profile')">Nasrin Akter</a></td><td>Rajshahi</td><td>SME Loan</td><td><span class="badge b-rejected">Rejected</span></td></tr>
+          <tr><td><a onclick="nav('profile')">Rahim Mia</a></td><td>Khulna</td><td>Agricultural</td><td><span class="badge b-review">Under Review</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="col-half">
+      <div style="font-size:11px;font-weight:700;color:#C93804;text-transform:uppercase;letter-spacing:0.4px;padding-bottom:6px;border-bottom:1px solid #e8e8e8;margin-bottom:6px;">Recent Document Submissions</div>
+      <table class="tbl">
+        <thead><tr><th>Document</th><th>Officer</th><th>Submitted</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><a onclick="nav('doc-review')">NID Card — Rahman</a></td><td>Abdul Rahim</td><td>Today</td><td><span class="badge b-review">Review</span></td></tr>
+          <tr><td><a onclick="nav('doc-review')">Asset Photo — Begum</a></td><td>Kamal Hossain</td><td>Today</td><td><span class="badge b-approved">Approved</span></td></tr>
+          <tr><td><a onclick="nav('doc-review')">Land Deed — Uddin</a></td><td>Abdul Rahim</td><td>Yesterday</td><td><span class="badge b-pending">Pending</span></td></tr>
+          <tr><td><a onclick="nav('doc-review')">Bank Stmt — Akter</a></td><td>Sumon Islam</td><td>Yesterday</td><td><span class="badge b-rejected">Rejected</span></td></tr>
+          <tr><td><a onclick="nav('doc-review')">Trade License — Mia</a></td><td>Kamal Hossain</td><td>Mar 3</td><td><span class="badge b-approved">Approved</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APPLICANTS LIST ════ -->
+<div id="page-applicants" class="page">
+  <div class="list-hdr">
+    <div class="page-title">Select participant to change</div>
+    <button class="btn btn-primary" onclick="nav('profile')">+ Add Participant</button>
+  </div>
+
+  <div class="filter-bar">
+    <span class="lbl">Filter:</span>
+    <select class="f-select">
+      <option>All Divisions</option>
+      <option>Dhaka</option><option>Chittagong</option><option>Sylhet</option>
+      <option>Rajshahi</option><option>Khulna</option><option>Barisal</option>
+      <option>Rangpur</option><option>Mymensingh</option>
+    </select>
+    <select class="f-select">
+      <option>All Loan Types</option>
+      <option>SME Loan</option><option>Agricultural</option>
+      <option>Microfinance</option><option>Personal Loan</option>
+    </select>
+    <select class="f-select">
+      <option>All Statuses</option>
+      <option>Pending Docs</option><option>Under Review</option>
+      <option>Approved</option><option>Rejected</option>
+    </select>
+    <div class="search-row">
+      <input type="text" class="search-input" placeholder="Search participants…">
+      <button class="btn btn-primary">Search</button>
+    </div>
+  </div>
+
+  <table class="tbl">
+    <thead><tr>
+      <th><input type="checkbox"></th>
+      <th>Full Name</th><th>Phone</th><th>NID Number</th>
+      <th>Division</th><th>Loan Type</th><th>Loan Officer</th>
+      <th>Payment Method</th><th>Status</th><th>Created</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('profile')">Mohammad Rahman</a></td><td>+8801712345678</td><td>1991 2345 6789 0</td><td>Dhaka</td><td>SME Loan</td><td>Abdul Rahim</td><td>bKash</td><td><span class="badge b-review">Under Review</span></td><td>March 4, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('profile')">Fatema Begum</a></td><td>+8801898765432</td><td>1978 6543 2101 2</td><td>Chittagong</td><td>Microfinance</td><td>Kamal Hossain</td><td>Nagad</td><td><span class="badge b-approved">Approved</span></td><td>March 3, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('profile')">Karim Uddin</a></td><td>+8801955566677</td><td>1985 1122 3344 5</td><td>Sylhet</td><td>Agricultural</td><td>Abdul Rahim</td><td>Rocket</td><td><span class="badge b-pending">Pending Docs</span></td><td>March 3, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('profile')">Nasrin Akter</a></td><td>+8801633445566</td><td>1993 4455 6677 8</td><td>Rajshahi</td><td>SME Loan</td><td>Sumon Islam</td><td>bKash</td><td><span class="badge b-rejected">Rejected</span></td><td>March 2, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('profile')">Rahim Mia</a></td><td>+8801788990011</td><td>1980 2233 4455 6</td><td>Khulna</td><td>Agricultural</td><td>Kamal Hossain</td><td>Dutch-Bangla</td><td><span class="badge b-review">Under Review</span></td><td>March 2, 2026</td></tr>
+    </tbody>
+  </table>
+  <div style="padding:8px 0;color:#888;font-size:12px;">5 participants</div>
+</div>
+
+<!-- ════ APPLICANT PROFILE ════ -->
+<div id="page-profile" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+    <div>
+      <div class="page-title">Change participant</div>
+      <div class="page-sub">+8801712345678</div>
+    </div>
+    <button class="btn-history">HISTORY</button>
+  </div>
+
+  <div class="form-row">
+    <div class="form-lbl">Full name:</div>
+    <div class="form-val"><input class="f-input" value="Mohammad Rahman"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Organization:</div>
+    <div class="form-val"><input class="f-input" value="Rahman Enterprises"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Tier:</div>
+    <div class="form-val"><input class="f-input" value="Gold"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Collateral type:</div>
+    <div class="form-val"><input class="f-input" value="Land / Property"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Phone number:</div>
+    <div class="form-val"><input class="f-input" value="+8801712345678"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Zone id:</div>
+    <div class="form-val"><input class="f-input" value="Bangladesh"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Zone title:</div>
+    <div class="form-val"><input class="f-input" value="Dhaka Division — Mirpur"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl"></div>
+    <div class="form-val">
+      <label class="f-check"><input type="checkbox" checked> Is used whatsapp</label>
+      <label class="f-check"><input type="checkbox"> Is used telegram</label>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Payment method:</div>
+    <div class="form-val"><input class="f-input" value="bKash"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Payment account number:</div>
+    <div class="form-val"><input class="f-input" value="+8801712345678"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">User type:</div>
+    <div class="form-val">
+      <select class="f-select">
+        <option>----------</option>
+        <option selected>Applicant</option>
+        <option>Guarantor</option>
+        <option>Co-applicant</option>
+        <option>Loan Officer</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Qr code participant:</div>
+    <div class="form-val"><span class="f-file"><input type="file" style="font-size:12px;"></span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Participants id:</div>
+    <div class="form-val"><span class="f-plain">8801712345678</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Qr code image url participant:</div>
+    <div class="form-val"><span class="f-plain">–</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Response path:</div>
+    <div class="form-val"><span class="f-plain">8801712345678/messenger</span></div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn-save-cont" onclick="nav('profile')">Save and continue editing</button>
+    <button class="btn-save" onclick="nav('applicants')">SAVE</button>
+  </div>
+</div>
+
+<!-- ════ DOCUMENTS LIST ════ -->
+<div id="page-docs" class="page">
+  <div class="list-hdr">
+    <div class="page-title">Select payslip to change</div>
+    <button class="btn btn-primary" onclick="nav('doc-review')">+ Add Payslip</button>
+  </div>
+
+  <div class="filter-bar">
+    <span class="lbl">Filter:</span>
+    <select class="f-select">
+      <option>All Document Types</option>
+      <option>NID Card</option><option>Asset Photo</option><option>Land Deed</option>
+      <option>Bank Statement</option><option>Trade License</option><option>Birth Certificate</option>
+    </select>
+    <select class="f-select">
+      <option>All Statuses</option>
+      <option>Pending</option><option>Under Review</option><option>Approved</option><option>Rejected</option>
+    </select>
+    <select class="f-select">
+      <option>All Officers</option>
+      <option>Abdul Rahim</option><option>Kamal Hossain</option><option>Sumon Islam</option>
+    </select>
+    <div class="search-row">
+      <input type="text" class="search-input" placeholder="Search payslips…">
+      <button class="btn btn-primary">Search</button>
+    </div>
+  </div>
+
+  <table class="tbl">
+    <thead><tr>
+      <th><input type="checkbox"></th>
+      <th>Applicant</th><th>Document Type</th><th>Platform</th>
+      <th>Loan Officer</th><th>Division</th><th>Status</th><th>Reason</th><th>Submitted</th>
+    </tr></thead>
+    <tbody>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('doc-review')">Mohammad Rahman</a></td><td>NID Card</td><td>WhatsApp</td><td>Abdul Rahim</td><td>Dhaka</td><td><span class="badge b-review">Under Review</span></td><td>—</td><td>March 4, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('doc-review')">Fatema Begum</a></td><td>Asset Photo</td><td>WhatsApp</td><td>Kamal Hossain</td><td>Chittagong</td><td><span class="badge b-approved">Approved</span></td><td>—</td><td>March 4, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('doc-review')">Karim Uddin</a></td><td>Land Deed</td><td>WhatsApp</td><td>Abdul Rahim</td><td>Sylhet</td><td><span class="badge b-pending">Pending</span></td><td>Image unclear</td><td>March 3, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('doc-review')">Nasrin Akter</a></td><td>Bank Statement</td><td>WhatsApp</td><td>Sumon Islam</td><td>Rajshahi</td><td><span class="badge b-rejected">Rejected</span></td><td>Quota exceeded for region</td><td>March 2, 2026</td></tr>
+      <tr><td><input type="checkbox"></td><td><a onclick="nav('doc-review')">Rahim Mia</a></td><td>Trade License</td><td>WhatsApp</td><td>Kamal Hossain</td><td>Khulna</td><td><span class="badge b-approved">Approved</span></td><td>—</td><td>March 2, 2026</td></tr>
+    </tbody>
+  </table>
+  <div style="padding:8px 0;color:#888;font-size:12px;">5 payslips</div>
+</div>
+
+<!-- ════ DOCUMENT REVIEW ════ -->
+<div id="page-doc-review" class="page">
+  <div class="page-title">Change payslip</div>
+  <div class="page-sub">+8801712345678</div>
+
+  <div class="form-row">
+    <div class="form-lbl">Duplicate Images:</div>
+    <div class="form-val"><span class="f-plain">No Duplicates</span></div>
+  </div>
+
+  <div class="form-row" style="align-items:flex-start;padding-top:14px;">
+    <div class="form-lbl">Image payslip:</div>
+    <div class="form-val">
+      <!-- WhatsApp phone mockup -->
+      <div class="phone-wrap">
+        <div class="phone-bar">
+          <span>11:39</span>
+          <span>▪▪▪ 📶 🔋 87%</span>
+        </div>
+        <div class="wa-header">
+          <div style="font-size:16px;cursor:pointer;padding-right:4px;">←</div>
+          <div class="wa-avatar">G</div>
+          <div>
+            <div style="font-size:11px;font-weight:700;">Gonsave Loan Bot</div>
+            <div style="font-size:9px;opacity:0.8;">online</div>
+          </div>
+        </div>
+        <div class="wa-chat">
+          <div class="wa-msg wa-bot">
+            👋 Hello Officer Rahim!<br><br>
+            Let's collect docs for <strong>Mohammad Rahman</strong> (Dhaka).<br><br>
+            <strong>Step 1 of 5:</strong> Please take a clear photo of the applicant's <strong>NID card — front side</strong>.
+            <div class="wa-time">11:30</div>
+          </div>
+          <div class="wa-msg wa-user">
+            Ok, one moment
+            <div class="wa-time">11:31</div>
+          </div>
+          <div class="wa-msg wa-user" style="max-width:92%;padding:4px 4px 2px;">
+            <div class="wa-img">📷 NID_front_rahman.jpg</div>
+            <div class="wa-time">11:32</div>
+          </div>
+          <div class="wa-msg wa-bot">
+            ✅ NID front received!<br><br>
+            <strong>Step 2 of 5:</strong> Now send the <strong>NID card — back side</strong>.
+            <div class="wa-time">11:32</div>
+          </div>
+          <div class="wa-msg wa-user" style="max-width:92%;padding:4px 4px 2px;">
+            <div class="wa-img">📷 NID_back_rahman.jpg</div>
+            <div class="wa-time">11:33</div>
+          </div>
+          <div class="wa-msg wa-bot">
+            ✅ NID back received!<br><br>
+            <strong>Step 3 of 5:</strong> Send a photo of the applicant's main <strong>asset or business</strong> (shop, land, or property).
+            <div class="wa-time">11:33</div>
+          </div>
+          <div class="wa-msg wa-user" style="max-width:92%;padding:4px 4px 2px;">
+            <div class="wa-img">📷 asset_shop_mirpur.jpg</div>
+            <div class="wa-time">11:35</div>
+          </div>
+          <div class="wa-msg wa-bot">
+            ✅ Asset photo received!<br><br>
+            <strong>Step 4 of 5:</strong> Upload the applicant's latest <strong>bank statement</strong> (last 3 months).
+            <div class="wa-time">11:36</div>
+          </div>
+          <div class="wa-msg wa-bot" style="background:#fff8e1;border-left:3px solid #f59e0b;">
+            ⚠️ <em>Inconveniente en la ruta?</em> ↗
+            <div class="wa-time">11:38</div>
+          </div>
+        </div>
+        <div class="wa-input">
+          <div class="wa-input-box">Type a message</div>
+          <span style="font-size:16px;">📷</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-lbl">Status:</div>
+    <div class="form-val">
+      <select class="f-select">
+        <option>Pending</option>
+        <option selected>Under Review</option>
+        <option>Approve</option>
+        <option>Reject</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Reason:</div>
+    <div class="form-val"><textarea class="f-textarea" placeholder="Enter rejection reason if applicable…"></textarea></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Remark:</div>
+    <div class="form-val"><input class="f-input" placeholder="Optional remark…"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Image status:</div>
+    <div class="form-val">
+      <select class="f-select">
+        <option selected>Processed</option><option>Unprocessed</option><option>Error</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Paid Status:</div>
+    <div class="form-val"><span class="f-plain">Due</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Week:</div>
+    <div class="form-val">
+      <select class="f-select" style="min-width:130px;">
+        <option selected>Week 254</option><option>Week 253</option>
+      </select>
+      &nbsp;<span style="color:#C93804;font-size:12px;cursor:pointer;">✏️ ➕</span>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Payslip zone:</div>
+    <div class="form-val"><input class="f-input" value="Dhaka Division"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Organization:</div>
+    <div class="form-val">
+      <select class="f-select" style="min-width:160px;">
+        <option selected>BRAC Bank</option>
+        <option>Grameen Bank</option>
+        <option>Dutch-Bangla Bank</option>
+        <option>City Bank</option>
+      </select>
+      &nbsp;<span style="color:#C93804;font-size:12px;cursor:pointer;">✏️ ⭐</span>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Image type:</div>
+    <div class="form-val">
+      <select class="f-select">
+        <option selected>NID Card</option>
+        <option>Asset Photo</option>
+        <option>Land Deed</option>
+        <option>Bank Statement</option>
+        <option>Trade License</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Platform:</div>
+    <div class="form-val">
+      <select class="f-select">
+        <option selected>WhatsApp</option>
+        <option>Telegram</option>
+        <option>Manual Upload</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Full name:</div>
+    <div class="form-val"><a class="f-link" onclick="nav('profile')">Mohammad Rahman</a></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Participants id:</div>
+    <div class="form-val"><span class="f-plain">8801712345678</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Payment id:</div>
+    <div class="form-val"><span class="f-plain">Null</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Phone:</div>
+    <div class="form-val"><span class="f-plain">+8801712345678</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Participant Organization:</div>
+    <div class="form-val"><span class="f-plain">BRAC Bank</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Zone:</div>
+    <div class="form-val"><span class="f-plain">Bangladesh — Dhaka Division</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Vehicle:</div>
+    <div class="form-val"><span class="f-plain">Land / Property</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Per payslip amount:</div>
+    <div class="form-val"><span class="f-plain">5.0</span></div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Payslip image url:</div>
+    <div class="form-val">
+      <a class="f-link" href="#" style="font-size:12px;">https://cdn.flowxo.com/documents/nid-rahman-front-8801712345678.png</a>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-lbl">Created at:</div>
+    <div class="form-val"><span class="f-plain">March 4, 2026, 11:39 a.m.</span></div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn-save-cont" onclick="nav('doc-review')">Save and continue editing</button>
+    <button class="btn-save" onclick="nav('docs')">SAVE</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /wrap -->
+
+<script>
+const crumbs = {
+  dashboard:   'Home',
+  applicants:  '<a onclick="nav(\'dashboard\')">Home</a> › Survey Data › <a onclick="nav(\'applicants\')">Participants</a>',
+  profile:     '<a onclick="nav(\'dashboard\')">Home</a> › Survey Data › <a onclick="nav(\'applicants\')">Participants</a> › +8801712345678',
+  docs:        '<a onclick="nav(\'dashboard\')">Home</a> › Survey Data › <a onclick="nav(\'docs\')">Payslips</a>',
+  'doc-review':'<a onclick="nav(\'dashboard\')">Home</a> › Survey Data › <a onclick="nav(\'docs\')">Payslips</a> › +8801712345678 › <a onclick="nav(\'profile\')">back to participant</a>',
+};
+function nav(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('breadcrumb').innerHTML = crumbs[id] || 'Home';
+  ['sb-applicants','sb-docs'].forEach(s => {
+    const el = document.getElementById(s);
+    if (el) el.style.background = '';
+  });
+  if (id === 'applicants' || id === 'profile') {
+    const el = document.getElementById('sb-applicants');
+    if (el) el.style.background = '#fff4f0';
+  }
+  if (id === 'docs' || id === 'doc-review') {
+    const el = document.getElementById('sb-docs');
+    if (el) el.style.background = '#fff4f0';
+  }
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
